@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>HydroPal — Stay Hydrated with Mizu</title>
+    <meta name="description" content="Premium immersive hydration tracker with Mizu, your animated companion." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#1a8cff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="assets/happy.png" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- Global interactive bubble canvas -->
+    <canvas class="bubble-bg" id="bubbleBg"></canvas>
+
+    <!-- ========== SCREEN 1: INTRO ========== -->
+    <div class="screen screen--intro" id="screenIntro">
+        <div class="intro-layout">
+            <img class="intro-mizu" src="assets/happy.png" alt="Mizu" />
+            <div class="speech-cloud speech-cloud--big">
+                <svg class="speech-cloud__svg" viewBox="0 0 260 140" xmlns="http://www.w3.org/2000/svg">
+                    <path class="speech-cloud__path"
+                        d="M40,110 Q5,112 8,82 Q0,50 30,42 Q24,12 60,10 Q80,0 105,8 Q125,0 150,8 Q175,2 195,18 Q225,10 240,35 Q260,50 248,72 Q255,95 235,100 Q228,118 205,112 Q190,125 165,110 L135,130 L120,110 Q85,120 55,115 Z" />
+                </svg>
+                <p class="speech-cloud__text">Hey there! I'm Mizu, your hydration buddy. Let's keep you feeling fresh
+                    and healthy!</p>
+            </div>
+        </div>
+        <button class="intro-next-btn" id="btnIntroNext">Let's Go</button>
+    </div>
+
+    <!-- ========== SCREEN 2: SETUP ========== -->
+    <div class="screen screen--setup hidden" id="screenSetup">
+        <div class="intro-layout">
+            <img class="intro-mizu" src="assets/speaking.png" alt="Mizu" />
+            <div class="speech-cloud speech-cloud--big">
+                <svg class="speech-cloud__svg" viewBox="0 0 260 140" xmlns="http://www.w3.org/2000/svg">
+                    <path class="speech-cloud__path"
+                        d="M40,110 Q5,112 8,82 Q0,50 30,42 Q24,12 60,10 Q80,0 105,8 Q125,0 150,8 Q175,2 195,18 Q225,10 240,35 Q260,50 248,72 Q255,95 235,100 Q228,118 205,112 Q190,125 165,110 L135,130 L120,110 Q85,120 55,115 Z" />
+                </svg>
+                <p class="speech-cloud__text">I need some information to set up your daily goal. Just a few quick
+                    things!</p>
+            </div>
+        </div>
+        <div class="setup-form" id="setupForm">
+            <label class="set-label">What should I call you?
+                <input class="set-input" type="text" id="setupName" placeholder="Your name" maxlength="20" />
+            </label>
+            <label class="set-label">Your weight (kg)
+                <input class="set-input" type="number" id="setupWeight" placeholder="70" min="30" max="300" />
+            </label>
+            <div class="set-preview">Your daily goal: <strong id="setupGoalPreview">2500 ml</strong></div>
+            <button class="set-save" id="btnSetupDone">All Done</button>
+        </div>
+    </div>
+
+    <!-- ========== SCREEN 3: MAIN (Water) ========== -->
+    <div class="screen screen--main hidden" id="screenMain">
+        <div class="main-top">
+            <div class="counter">
+                <span class="counter__cur" id="counterCur">0</span>
+                <span class="counter__sep">/</span>
+                <span class="counter__goal" id="counterGoal">2500</span>
+                <span class="counter__unit">ml</span>
+            </div>
+        </div>
+
+        <div class="main-center">
+            <div class="glass" id="glass">
+                <canvas class="glass__canvas" id="waterCanvas"></canvas>
+                <div class="glass__shine"></div>
+                <div class="glass__ticks">
+                    <span class="glass__tick" style="--pos:25%">25%</span>
+                    <span class="glass__tick" style="--pos:50%">50%</span>
+                    <span class="glass__tick" style="--pos:75%">75%</span>
+                </div>
+            </div>
+            <div class="mizu-side" id="mizu">
+                <div class="speech-cloud speech-cloud--main" id="speechBubble">
+                    <svg class="speech-cloud__svg" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">
+                        <path class="speech-cloud__path"
+                            d="M35,100 Q5,102 8,75 Q0,45 28,38 Q22,12 55,10 Q72,0 95,8 Q112,0 135,8 Q158,2 172,20 Q198,14 210,38 Q225,52 215,68 Q222,88 205,92 Q198,108 178,102 Q165,115 145,102 L118,120 L105,100 Q75,110 50,105 Z" />
+                    </svg>
+                    <p class="speech-cloud__text" id="speechText">Let's drink some water!</p>
+                </div>
+                <img class="mizu__img" id="mizuImg" src="assets/neutral.png" alt="Mizu" draggable="false" />
+            </div>
+        </div>
+
+        <div class="add-btns" id="addBtns">
+            <button class="add-btn" data-amount="100">
+                <span class="add-btn__label">+100 ml</span>
+                <span class="add-btn__sub">half glass</span>
+            </button>
+            <button class="add-btn add-btn--md" data-amount="250">
+                <span class="add-btn__label">+250 ml</span>
+                <span class="add-btn__sub">1 glass</span>
+            </button>
+            <button class="add-btn add-btn--lg" data-amount="500">
+                <span class="add-btn__label">+500 ml</span>
+                <span class="add-btn__sub">2 glasses</span>
+            </button>
+        </div>
+
+        <div class="secondary" id="secondary">
+            <button class="sec-btn" id="undoBtn">&#8617; Undo</button>
+            <button class="sec-btn sec-btn--danger" id="resetBtn">&#8635; Reset</button>
+        </div>
+
+        <!-- LEFT NAV BUBBLES -->
+        <nav class="cloud-nav" id="cloudNav">
+            <button class="water-bubble-btn" id="navBev">
+                <span class="water-bubble-btn__label">Drinks</span>
+            </button>
+            <button class="water-bubble-btn" id="navReport">
+                <span class="water-bubble-btn__label">Reports</span>
+            </button>
+            <button class="water-bubble-btn" id="navLog">
+                <span class="water-bubble-btn__label">Today's<br />Log</span>
+            </button>
+            <button class="water-bubble-btn" id="navSettings">
+                <span class="water-bubble-btn__label">Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ========== SCREEN 4: BEVERAGES ========== -->
+    <div class="screen screen--bev hidden" id="screenBev">
+        <canvas class="bev-bg-canvas" id="bevBgCanvas"></canvas>
+        <button class="back-btn" id="bevBack">&#8592; Back</button>
+        <h2 class="page-title page-title--bev">Other Drinks</h2>
+
+        <!-- Beverage selector -->
+        <div class="bev-selector" id="bevSelector">
+            <button class="bev-pill bev-pill--active" data-bev="tea">
+                <span class="bev-pill__icon">🍵</span><span class="bev-pill__name">Tea</span>
+            </button>
+            <button class="bev-pill" data-bev="coffee">
+                <span class="bev-pill__icon">☕</span><span class="bev-pill__name">Coffee</span>
+            </button>
+            <button class="bev-pill" data-bev="matcha">
+                <span class="bev-pill__icon">🍃</span><span class="bev-pill__name">Matcha</span>
+            </button>
+            <button class="bev-pill" data-bev="juice">
+                <span class="bev-pill__icon">🧃</span><span class="bev-pill__name">Juice</span>
+            </button>
+            <button class="bev-pill" data-bev="milkshake">
+                <span class="bev-pill__icon">🥛</span><span class="bev-pill__name">Shake</span>
+            </button>
+        </div>
+
+        <!-- Beverage counter -->
+        <div class="bev-counter" id="bevCounter">
+            <span class="bev-counter__val" id="bevCounterVal">0</span>
+            <span class="bev-counter__unit">ml today</span>
+        </div>
+
+        <!-- Miki + Glass + Buttons row -->
+        <div class="bev-center">
+            <!-- MIKI character -->
+            <div class="miki-side" id="mikiSide">
+                <div class="speech-cloud speech-cloud--miki" id="mikiSpeechBubble">
+                    <svg class="speech-cloud__svg" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">
+                        <path class="speech-cloud__path"
+                            d="M35,100 Q5,102 8,75 Q0,45 28,38 Q22,12 55,10 Q72,0 95,8 Q112,0 135,8 Q158,2 172,20 Q198,14 210,38 Q225,52 215,68 Q222,88 205,92 Q198,108 178,102 Q165,115 145,102 L118,120 L105,100 Q75,110 50,105 Z" />
+                    </svg>
+                    <p class="speech-cloud__text" id="mikiSpeechText">Hey! I'm Miki, Mizu's sister!</p>
+                </div>
+                <img class="miki__img" id="mikiImg" src="assets/miki/happy.png" alt="Miki" draggable="false" />
+            </div>
+
+            <!-- Glass -->
+            <div class="glass glass--bev" id="bevGlass">
+                <canvas class="glass__canvas" id="bevCanvas"></canvas>
+                <div class="glass__shine"></div>
+            </div>
+
+            <!-- Add buttons (vertical stack) -->
+            <div class="bev-add-col" id="bevAddBtns">
+                <button class="add-btn add-btn--bev" data-bev-amount="100">
+                    <span class="add-btn__label">+100 ml</span>
+                </button>
+                <button class="add-btn add-btn--bev add-btn--md" data-bev-amount="250">
+                    <span class="add-btn__label">+250 ml</span>
+                </button>
+                <button class="add-btn add-btn--bev add-btn--lg" data-bev-amount="500">
+                    <span class="add-btn__label">+500 ml</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Beverage undo / reset -->
+        <div class="secondary">
+            <button class="sec-btn sec-btn--bev" id="bevUndoBtn">⟲ Undo</button>
+            <button class="sec-btn sec-btn--bev sec-btn--danger" id="bevResetBtn">↺ Reset</button>
+        </div>
+    </div>
+
+    <!-- ========== SCREEN 5: REPORTS ========== -->
+    <div class="screen screen--report hidden" id="screenReport">
+        <button class="back-btn" id="reportBack">&#8592; Back</button>
+        <h2 class="page-title">Reports</h2>
+
+        <div class="stats-row" id="reportStats">
+            <div class="stat"><span class="stat__val" id="rptAvg">0</span><span class="stat__lbl">Avg ml/day</span>
+            </div>
+            <div class="stat"><span class="stat__val" id="rptBest">0</span><span class="stat__lbl">Best Day</span></div>
+            <div class="stat"><span class="stat__val" id="rptStreak">0</span><span class="stat__lbl">Streak</span></div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-section">
+                <div class="chart-header">
+                    <span class="chart-header__title">Intake History</span>
+                    <select class="chart-dropdown" id="chartRange">
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+                <canvas class="chart-canvas" id="chartCanvas"></canvas>
+            </div>
+
+            <div class="chart-section chart-section--pie">
+                <div class="chart-header">
+                    <span class="chart-header__title">Beverage Breakdown</span>
+                </div>
+                <div class="pie-chart-wrap">
+                    <canvas class="pie-canvas" id="pieCanvas"></canvas>
+                    <div class="pie-legend" id="pieLegend"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="heatmap-section">
+            <h3 class="section-label">This Week</h3>
+            <div class="heatmap" id="rptHeatmap"></div>
+        </div>
+    </div>
+
+    <!-- ========== SCREEN 6: TODAY'S LOG ========== -->
+    <div class="screen screen--log hidden" id="screenLog">
+        <button class="back-btn" id="logBack">&#8592; Back</button>
+        <h2 class="page-title">Today's Log</h2>
+
+        <div class="log-summary" id="logSummary"></div>
+        <div class="log-list" id="logList">
+            <p class="log-empty">No drinks logged yet today.</p>
+        </div>
+    </div>
+
+    <!-- === OVERLAY: Settings === -->
+    <div class="overlay" id="overlaySettings">
+        <div class="overlay__inner">
+            <button class="overlay__close" id="closeSettings">&#10005;</button>
+            <h2 class="overlay__title">Settings</h2>
+            <label class="set-label">Your Name
+                <input class="set-input" type="text" id="setName" placeholder="Alex" maxlength="20" />
+            </label>
+            <label class="set-label">Weight (kg)
+                <input class="set-input" type="number" id="setWeight" placeholder="70" min="30" max="300" />
+            </label>
+            <div class="set-preview">Goal: <strong id="setGoalPreview">2500 ml</strong></div>
+            <label class="set-label">Reminder Frequency
+                <select class="set-input" id="setReminder">
+                    <option value="0">Off</option>
+                    <option value="30">Every 30 min</option>
+                    <option value="60" selected>Every 1 hour</option>
+                    <option value="90">Every 1.5 hours</option>
+                    <option value="120">Every 2 hours</option>
+                </select>
+            </label>
+            <button class="set-save" id="btnSaveSettings">Save</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
